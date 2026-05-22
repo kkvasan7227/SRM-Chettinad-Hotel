@@ -1,0 +1,3 @@
+[phases.setup]
+providers = ['java']
+nixPkgs = ['jdk21_headless']
