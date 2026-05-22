@@ -1,91 +1,55 @@
-package com.srmhotel.service;
+package com.srm.hotel.model;
 
-import com.srmhotel.model.Order;
-import com.srmhotel.model.Order.Status;
-import org.springframework.stereotype.Service;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
+@Entity
+@Table(name = "orders")
+public class Order {
 
-@Service
-public class OrderService {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String customerName;
+    private String customerPhone;
+    private String customerAddress;
 
-    private final Map<String, Order> orderStore = new ConcurrentHashMap<>();
-    private final AtomicInteger counter = new AtomicInteger(1);
+    @Column(length = 2000)
+    private String orderItems;
 
-    // ── Place a new order ─────────────────────────────────────
-    public Order placeOrder(Order order) {
-        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-        String orderId = "SRM-" + dateStr + "-" + String.format("%04d", counter.getAndIncrement());
-        order.setOrderId(orderId);
-        order.setStatus(Status.PENDING);
-        order.calculateTotal();
-        order.stampPlacedAt();
-        orderStore.put(orderId, order);
-        return order;
+    private double totalAmount;
+    private String paymentMode;
+    private String status;
+    private String specialNotes;
+    private String orderType;
+    private LocalDateTime orderTime;
+
+    @PrePersist
+    public void prePersist() {
+        if (orderTime == null) orderTime = LocalDateTime.now();
+        if (status == null) status = "PENDING";
     }
 
-    // ── Get all orders (hotel view) ───────────────────────────
-    public List<Order> getAllOrders() {
-        return orderStore.values().stream()
-            .sorted(Comparator.comparing(Order::getPlacedAt).reversed())
-            .collect(Collectors.toList());
-    }
-
-    // ── Get orders by status ──────────────────────────────────
-    public List<Order> getOrdersByStatus(Status status) {
-        return orderStore.values().stream()
-            .filter(o -> o.getStatus() == status)
-            .sorted(Comparator.comparing(Order::getPlacedAt).reversed())
-            .collect(Collectors.toList());
-    }
-
-    // ── Get a single order ────────────────────────────────────
-    public Optional<Order> getOrder(String orderId) {
-        return Optional.ofNullable(orderStore.get(orderId));
-    }
-
-    // ── Update status ─────────────────────────────────────────
-    public Optional<Order> updateStatus(String orderId, Status newStatus) {
-        Order order = orderStore.get(orderId);
-        if (order == null) return Optional.empty();
-        order.setStatus(newStatus);
-        order.stampUpdatedAt();
-        return Optional.of(order);
-    }
-
-    // ── Summary stats (for hotel dashboard) ──────────────────
-    public Map<String, Object> getDailySummary() {
-        List<Order> all = new ArrayList<>(orderStore.values());
-        long total    = all.size();
-        long pending  = all.stream().filter(o -> o.getStatus() == Status.PENDING).count();
-        long preparing = all.stream().filter(o -> o.getStatus() == Status.PREPARING ||
-                                                   o.getStatus() == Status.CONFIRMED).count();
-        long delivered = all.stream().filter(o -> o.getStatus() == Status.DELIVERED).count();
-        long cancelled = all.stream().filter(o -> o.getStatus() == Status.CANCELLED).count();
-        double revenue = all.stream()
-            .filter(o -> o.getStatus() != Status.CANCELLED)
-            .mapToDouble(Order::getTotalAmount).sum();
-
-        Map<String, Object> summary = new LinkedHashMap<>();
-        summary.put("totalOrders",    total);
-        summary.put("pending",        pending);
-        summary.put("preparing",      preparing);
-        summary.put("delivered",      delivered);
-        summary.put("cancelled",      cancelled);
-        summary.put("totalRevenue",   Math.round(revenue * 100.0) / 100.0);
-        return summary;
-    }
-
-    // ── Track by phone (customer status check) ────────────────
-    public List<Order> getOrdersByPhone(String phone) {
-        return orderStore.values().stream()
-            .filter(o -> phone.equals(o.getCustomerPhone()))
-            .sorted(Comparator.comparing(Order::getPlacedAt).reversed())
-            .collect(Collectors.toList());
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String customerName) { this.customerName = customerName; }
+    public String getCustomerPhone() { return customerPhone; }
+    public void setCustomerPhone(String customerPhone) { this.customerPhone = customerPhone; }
+    public String getCustomerAddress() { return customerAddress; }
+    public void setCustomerAddress(String customerAddress) { this.customerAddress = customerAddress; }
+    public String getOrderItems() { return orderItems; }
+    public void setOrderItems(String orderItems) { this.orderItems = orderItems; }
+    public double getTotalAmount() { return totalAmount; }
+    public void setTotalAmount(double totalAmount) { this.totalAmount = totalAmount; }
+    public String getPaymentMode() { return paymentMode; }
+    public void setPaymentMode(String paymentMode) { this.paymentMode = paymentMode; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public String getSpecialNotes() { return specialNotes; }
+    public void setSpecialNotes(String specialNotes) { this.specialNotes = specialNotes; }
+    public String getOrderType() { return orderType; }
+    public void setOrderType(String orderType) { this.orderType = orderType; }
+    public LocalDateTime getOrderTime() { return orderTime; }
+    public void setOrderTime(LocalDateTime orderTime) { this.orderTime = orderTime; }
 }
