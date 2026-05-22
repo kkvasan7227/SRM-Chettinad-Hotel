@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRM Chettinad Hotel – Order Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--saffron:#E8600A;--deep:#C44E00;--gold:#F5A623;--cream:#FFF8EE;--dark:#1A0A00;--muted:#7A5C3A;--green:#2E7D32;--red:#C62828;--card:#FFFBF5}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',sans-serif;background:var(--cream);color:var(--dark)}
+
+/* ── NAV ── */
+nav{background:var(--dark);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.brand{font-family:'Playfair Display',serif;color:var(--gold);font-size:1.2rem;text-decoration:none}
+.cart-btn{background:var(--saffron);color:#fff;border:none;padding:8px 20px;border-radius:100px;font-family:'Poppins',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px}
+.cart-badge{background:var(--gold);color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+
+/* ── HERO STRIP ── */
+.hero-strip{background:linear-gradient(135deg,#1A0A00,#6B2D00);padding:3rem 2rem;text-align:center}
+.hero-strip h1{font-family:'Playfair Display',serif;color:#fff;font-size:clamp(1.8rem,4vw,3rem);margin-bottom:.5rem}
+.hero-strip h1 span{color:var(--gold);font-style:italic}
+.hero-strip p{color:rgba(255,255,255,.6);font-size:.9rem}
+
+/* ── MAIN ── */
+main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.5rem 0}
+.filter-btn{padding:7px 18px;border-radius:100px;border:1.5px solid rgba(232,96,10,.25);background:transparent;color:var(--muted);font-family:'Poppins',sans-serif;font-size:.78rem;font-weight:500;cursor:pointer;transition:.2s}
+.filter-btn.active,.filter-btn:hover{background:var(--saffron);border-color:var(--saffron);color:#fff}
+
+/* ── MENU GRID ── */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.4rem}
+.menu-card{background:var(--card);border-radius:14px;border:1px solid rgba(232,96,10,.1);overflow:hidden;transition:.25s}
+.menu-card:hover{transform:translateY(-5px);box-shadow:0 12px 32px rgba(232,96,10,.12)}
+.card-img{height:160px;background:linear-gradient(135deg,#F5DEB3,#DEB887);display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative}
+.offer-badge{position:absolute;top:10px;left:10px;background:var(--saffron);color:#fff;font-size:.65rem;font-weight:600;padding:3px 10px;border-radius:100px;text-transform:uppercase}
+.veg-box{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.veg-box.v{border:2px solid var(--green)}.veg-box.v::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--green)}
+.veg-box.nv{border:2px solid var(--red)}.veg-box.nv::after{content:'';width:0;height:0;border-top:10px solid var(--red);border-left:5px solid transparent;border-right:5px solid transparent;margin-top:2px}
+.unavail-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:.85rem;border-radius:0}
+.card-body{padding:1rem 1.2rem}
+.card-body h3{font-size:.95rem;font-weight:600;margin-bottom:3px}
+.card-body p{font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:.8rem}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.price{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--saffron)}
+.old-price{font-size:.75rem;color:var(--muted);text-decoration:line-through;font-family:'Poppins',sans-serif;font-weight:400;margin-right:4px}
+.qty-ctrl{display:flex;align-items:center;gap:8px}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--saffron);background:transparent;color:var(--saffron);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:600;transition:.15s}
+.qty-btn:hover{background:var(--saffron);color:#fff}
+.qty-num{font-size:.9rem;font-weight:600;min-width:18px;text-align:center}
+.add-btn{background:var(--saffron);color:#fff;border:none;border-radius:100px;padding:7px 16px;font-family:'Poppins',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;transition:.2s}
+.add-btn:hover{background:var(--deep)}
+
+/* ── CART SIDEBAR ── */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none}
+.cart-overlay.open{display:block}
+.cart-panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:#fff;z-index:201;display:flex;flex-direction:column;transform:translateX(100%);transition:.3s}
+.cart-panel.open{transform:translateX(0)}
+.cart-header{background:var(--dark);padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.cart-header h2{font-family:'Playfair Display',serif;color:var(--gold);font-size:1.2rem}
+.close-btn{background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer}
+.cart-items{flex:1;overflow-y:auto;padding:1rem 1.5rem}
+.cart-item{display:flex;align-items:center;gap:12px;padding:.8rem 0;border-bottom:1px solid #f0e6d3}
+.cart-item-info{flex:1}
+.cart-item-info h4{font-size:.88rem;font-weight:600}
+.cart-item-info span{font-size:.78rem;color:var(--muted)}
+.cart-item-price{font-weight:700;color:var(--saffron);font-size:.95rem;margin-left:auto}
+.cart-item-qty{display:flex;align-items:center;gap:6px}
+.cq-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--saffron);background:none;color:var(--saffron);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.cq-btn:hover{background:var(--saffron);color:#fff}
+.cart-empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.cart-empty div{font-size:3rem;margin-bottom:.5rem}
+.cart-footer{padding:1.2rem 1.5rem;border-top:1px solid #f0e6d3;background:#FFF8EE}
+.cart-total{display:flex;justify-content:space-between;font-size:1rem;font-weight:600;margin-bottom:1rem}
+.checkout-btn{width:100%;background:var(--saffron);color:#fff;border:none;padding:13px;border-radius:100px;font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s}
+.checkout-btn:hover{background:var(--deep)}
+
+/* ── CHECKOUT MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:2rem;width:min(480px,95vw);max-height:90vh;overflow-y:auto}
+.modal h2{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem;color:var(--dark)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-group{margin-bottom:1rem}
+.form-group label{font-size:.8rem;font-weight:600;color:var(--dark);display:block;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1.5px solid #ddd;border-radius:8px;font-family:'Poppins',sans-serif;font-size:.85rem;outline:none;transition:.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--saffron)}
+.form-group textarea{height:70px;resize:none}
+.submit-btn{width:100%;background:var(--saffron);color:#fff;border:none;padding:13px;border-radius:100px;font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:.5rem;transition:.2s}
+.submit-btn:hover{background:var(--deep)}
+.cancel-link{display:block;text-align:center;margin-top:.8rem;font-size:.8rem;color:var(--muted);cursor:pointer}
+
+/* ── SUCCESS ── */
+.success-box{text-align:center;padding:1rem}
+.success-box .icon{font-size:4rem;margin-bottom:1rem}
+.success-box h3{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--green);margin-bottom:.5rem}
+.success-box p{font-size:.85rem;color:var(--muted);margin-bottom:.3rem}
+.order-id-box{background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px 20px;margin:1rem 0;font-weight:700;font-size:1.1rem;color:var(--green)}
+
+/* ── TRACK SECTION ── */
+.track-section{background:linear-gradient(135deg,#FFF3E0,#FFF8EE);border:1px solid rgba(232,96,10,.2);border-radius:14px;padding:1.5rem;margin:2rem 0}
+.track-section h3{font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:1rem}
+.track-row{display:flex;gap:.8rem}
+.track-input{flex:1;padding:10px 14px;border:1.5px solid #ddd;border-radius:8px;font-family:'Poppins',sans-serif;font-size:.85rem;outline:none}
+.track-input:focus{border-color:var(--saffron)}
+.track-btn{background:var(--saffron);color:#fff;border:none;padding:10px 22px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer}
+.track-result{margin-top:1rem}
+.track-order-card{background:#fff;border-radius:10px;padding:1rem 1.2rem;margin-bottom:.8rem;border-left:4px solid var(--saffron)}
+.track-order-card h4{font-size:.9rem;font-weight:600;margin-bottom:4px}
+.track-order-card p{font-size:.78rem;color:var(--muted)}
+.status-pill{display:inline-block;padding:3px 12px;border-radius:100px;font-size:.7rem;font-weight:700;text-transform:uppercase}
+.status-PENDING{background:#FEF3C7;color:#92400E}
+.status-CONFIRMED{background:#DBEAFE;color:#1E40AF}
+.status-PREPARING{background:#EDE9FE;color:#6D28D9}
+.status-READY{background:#D1FAE5;color:#065F46}
+.status-DELIVERED{background:#D1FAE5;color:#065F46}
+.status-CANCELLED{background:#FEE2E2;color:#991B1B}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);background:#1A0A00;color:#fff;padding:10px 24px;border-radius:100px;font-size:.82rem;border-left:4px solid var(--saffron);opacity:0;transition:.3s;z-index:400;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.section-title{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:.3rem}
+.section-sub{font-size:.82rem;color:var(--muted);margin-bottom:1.5rem}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#">🍛 SRM Chettinad Hotel</a>
+  <button class="cart-btn" onclick="openCart()">
+    🛒 My Cart <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+</nav>
+
+<div class="hero-strip">
+  <h1>SRM <span>Chettinad</span> Hotel</h1>
+  <p>Authentic Chettinad cuisine — fresh daily | Order online and pick up or get delivered</p>
+</div>
+
+<main>
+  <!-- Track Order -->
+  <div class="track-section">
+    <h3>🔍 Track Your Order</h3>
+    <div class="track-row">
+      <input class="track-input" id="trackPhone" type="tel" placeholder="Enter your mobile number">
+      <button class="track-btn" onclick="trackOrders()">Track</button>
+    </div>
+    <div class="track-result" id="trackResult"></div>
+  </div>
+
+  <div class="section-title">Today's Menu</div>
+  <div class="section-sub" id="menuDate"></div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterMenu('all',this)">All Items</button>
+    <button class="filter-btn" onclick="filterMenu('biriyani',this)">🍛 Biriyani</button>
+    <button class="filter-btn" onclick="filterMenu('veg',this)">🌿 Veg</button>
+    <button class="filter-btn" onclick="filterMenu('nonveg',this)">🍗 Non-Veg</button>
+    <button class="filter-btn" onclick="filterMenu('special',this)">⭐ Special</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid">
+    <p style="color:var(--muted);font-size:.9rem;">Loading menu…</p>
+  </div>
+</main>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h2>🛒 My Cart</h2>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">₹0</span>
+    </div>
+    <button class="checkout-btn" onclick="openCheckout()">Proceed to Order →</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <h2>📋 Complete Your Order</h2>
+    <div id="checkoutForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name *</label>
+          <input id="cName" type="text" placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label>Mobile Number *</label>
+          <input id="cPhone" type="tel" placeholder="10-digit number">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Order Type *</label>
+        <select id="orderType" onchange="toggleDelivery()">
+          <option value="dine">Dine In</option>
+          <option value="takeaway">Takeaway</option>
+          <option value="delivery">Home Delivery</option>
+        </select>
+      </div>
+      <div class="form-group" id="tableGroup">
+        <label>Table Number</label>
+        <input id="tableNo" type="text" placeholder="e.g. T-5">
+      </div>
+      <div class="form-group" id="addrGroup" style="display:none">
+        <label>Delivery Address *</label>
+        <textarea id="cAddr" placeholder="Full address with landmark"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Special Notes</label>
+        <textarea id="cNotes" placeholder="Extra spicy, less oil, allergy info…"></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitOrder()">✅ Place Order</button>
+      <span class="cancel-link" onclick="closeCheckout()">Cancel</span>
+    </div>
+    <div id="checkoutSuccess" style="display:none"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';   // same origin — Spring Boot serves on port 8080
+
+let allMenu = [];
+let cart = {};    // { id: { item, qty } }
+let activeFilter = 'all';
+
+// ── INIT ─────────────────────────────────────────────────────
+document.getElementById('menuDate').textContent =
+  'Updated: ' + new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+loadMenu();
+
+async function loadMenu() {
+  try {
+    const res = await fetch(API + '/api/menu');
+    allMenu = await res.json();
+    renderMenu(allMenu);
+  } catch(e) {
+    document.getElementById('menuGrid').innerHTML =
+      '<p style="color:red">Could not load menu. Make sure the server is running.</p>';
+  }
+}
+
+// ── RENDER MENU ───────────────────────────────────────────────
+function renderMenu(items) {
+  const grid = document.getElementById('menuGrid');
+  if (!items.length) { grid.innerHTML='<p style="color:var(--muted)">No items in this category.</p>'; return; }
+  grid.innerHTML = items.map(item => {
+    const inCart = cart[item.id] ? cart[item.id].qty : 0;
+    return `
+    <div class="menu-card">
+      <div class="card-img">
+        <span>${item.emoji || '🍽️'}</span>
+        ${item.badge ? `<div class="offer-badge">${item.badge}</div>` : ''}
+        <div class="veg-box ${item.veg ? 'v' : 'nv'}" title="${item.veg?'Veg':'Non-Veg'}"></div>
+        ${!item.available ? '<div class="unavail-overlay">Sold Out</div>' : ''}
+      </div>
+      <div class="card-body">
+        <h3>${item.name}</h3>
+        <p>${item.description}</p>
+        <div class="card-footer">
+          <div class="price">
+            ${item.oldPrice ? `<span class="old-price">₹${item.oldPrice}</span>` : ''}
+            ₹${item.price}
+          </div>
+          ${item.available ? (inCart === 0
+            ? `<button class="add-btn" onclick="addToCart('${item.id}')">+ Add</button>`
+            : `<div class="qty-ctrl">
+                <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+                <span class="qty-num" id="qty-${item.id}">${inCart}</span>
+                <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+              </div>`)
+            : `<span style="font-size:.75rem;color:var(--red);font-weight:600">Not Available</span>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterMenu(type, btn) {
+  activeFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = type === 'all' ? allMenu : allMenu.filter(i => i.category && i.category.includes(type));
+  renderMenu(filtered);
+}
+
+// ── CART ─────────────────────────────────────────────────────
+function addToCart(id) {
+  const item = allMenu.find(m => m.id === id);
+  if (!item) return;
+  cart[id] = { item, qty: (cart[id]?.qty || 0) + 1 };
+  updateCartUI(); toast('Added: ' + item.name);
+  renderMenu(activeFilter === 'all' ? allMenu : allMenu.filter(i => i.category?.includes(activeFilter)));
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  updateCartUI();
+  renderMenu(activeFilter === 'all' ? allMenu : allMenu.filter(i => i.category?.includes(activeFilter)));
+}
+
+function updateCartUI() {
+  const count = Object.values(cart).reduce((s,v) => s + v.qty, 0);
+  const total = Object.values(cart).reduce((s,v) => s + v.qty * v.item.price, 0);
+  document.getElementById('cartBadge').textContent = count;
+
+  const container = document.getElementById('cartItems');
+  const footer    = document.getElementById('cartFooter');
+
+  if (!count) {
+    container.innerHTML = '<div class="cart-empty"><div>🛒</div><p>Your cart is empty</p><p style="font-size:.78rem">Add items from the menu</p></div>';
+    footer.style.display = 'none';
+    return;
+  }
+  footer.style.display = 'block';
+  document.getElementById('cartTotal').textContent = '₹' + total;
+  container.innerHTML = Object.values(cart).map(({item, qty}) => `
+    <div class="cart-item">
+      <span style="font-size:1.6rem">${item.emoji||'🍽️'}</span>
+      <div class="cart-item-info">
+        <h4>${item.name}</h4>
+        <span>₹${item.price} × ${qty}</span>
+      </div>
+      <div class="cart-item-qty">
+        <button class="cq-btn" onclick="changeQty('${item.id}',-1)">−</button>
+        <span style="font-size:.85rem;font-weight:600">${qty}</span>
+        <button class="cq-btn" onclick="changeQty('${item.id}',1)">+</button>
+      </div>
+      <div class="cart-item-price">₹${item.price * qty}</div>
+    </div>`).join('');
+}
+
+function openCart()  { document.getElementById('cartPanel').classList.add('open'); document.getElementById('cartOverlay').classList.add('open'); }
+function closeCart() { document.getElementById('cartPanel').classList.remove('open'); document.getElementById('cartOverlay').classList.remove('open'); }
+
+// ── CHECKOUT ─────────────────────────────────────────────────
+function openCheckout() { closeCart(); document.getElementById('checkoutModal').classList.add('open'); }
+function closeCheckout(){ document.getElementById('checkoutModal').classList.remove('open'); document.getElementById('checkoutForm').style.display='block'; document.getElementById('checkoutSuccess').style.display='none'; }
+
+function toggleDelivery() {
+  const type = document.getElementById('orderType').value;
+  document.getElementById('tableGroup').style.display = type === 'dine' ? 'block' : 'none';
+  document.getElementById('addrGroup').style.display  = type === 'delivery' ? 'block' : 'none';
+}
+
+async function submitOrder() {
+  const name  = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const type  = document.getElementById('orderType').value;
+  const table = document.getElementById('tableNo').value.trim();
+  const addr  = document.getElementById('cAddr').value.trim();
+  const notes = document.getElementById('cNotes').value.trim();
+
+  if (!name || !phone) { toast('Please enter name and phone number'); return; }
+  if (phone.length < 10) { toast('Enter a valid 10-digit phone number'); return; }
+  if (type === 'delivery' && !addr) { toast('Please enter delivery address'); return; }
+  if (!Object.keys(cart).length) { toast('Cart is empty!'); return; }
+
+  const items = Object.values(cart).map(({item, qty}) => ({
+    menuItemId: item.id, menuItemName: item.name,
+    quantity: qty, unitPrice: item.price, subtotal: qty * item.price
+  }));
+
+  const order = {
+    customerName: name, customerPhone: phone,
+    tableNumber: type === 'dine' ? (table || 'Walk-in') : type.toUpperCase(),
+    deliveryAddress: addr, items, notes
+  };
+
+  try {
+    const res  = await fetch(API + '/api/orders', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(order)
+    });
+    const data = await res.json();
+    cart = {};
+    updateCartUI();
+    document.getElementById('checkoutForm').style.display = 'none';
+    document.getElementById('checkoutSuccess').style.display = 'block';
+    document.getElementById('checkoutSuccess').innerHTML = `
+      <div class="success-box">
+        <div class="icon">🎉</div>
+        <h3>Order Placed Successfully!</h3>
+        <p>Thank you, <strong>${name}</strong>! Your order is confirmed.</p>
+        <div class="order-id-box">${data.orderId}</div>
+        <p style="margin-bottom:.3rem">Save this Order ID to track your order</p>
+        <p>Estimated time: <strong>20–30 minutes</strong></p>
+        <button class="submit-btn" style="margin-top:1.5rem" onclick="closeCheckout()">Continue Ordering</button>
+      </div>`;
+  } catch(e) {
+    toast('Order failed. Please try again.');
+  }
+}
+
+// ── TRACK ────────────────────────────────────────────────────
+async function trackOrders() {
+  const phone = document.getElementById('trackPhone').value.trim();
+  if (!phone) { toast('Enter your phone number'); return; }
+  try {
+    const res  = await fetch(API + '/api/orders/track/' + phone);
+    const data = await res.json();
+    const div  = document.getElementById('trackResult');
+    if (!data.length) { div.innerHTML = '<p style="font-size:.82rem;color:var(--muted);margin-top:.5rem">No orders found for this number.</p>'; return; }
+    div.innerHTML = data.map(o => `
+      <div class="track-order-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <h4>${o.orderId}</h4>
+          <span class="status-pill status-${o.status}">${o.status}</span>
+        </div>
+        <p>${o.items.map(i=>i.menuItemName+'×'+i.quantity).join(', ')}</p>
+        <p>Total: ₹${o.totalAmount} &nbsp;|&nbsp; ${o.placedAt}</p>
+      </div>`).join('');
+  } catch(e) { toast('Could not fetch orders'); }
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+updateCartUI();
+</script>
+</body>
+</html>

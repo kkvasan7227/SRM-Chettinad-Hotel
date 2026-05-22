@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRM Hotel - Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--saffron:#E8600A;--gold:#F5A623;--dark:#1A0A00;--muted:#7A5C3A;--bg:#F5F0E8;--card:#fff;--green:#2E7D32;--red:#C62828;--blue:#1565C0}
+body{font-family:'Poppins',sans-serif;background:var(--bg);display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:240px;background:linear-gradient(180deg,#1A0A00,#3D1400);min-height:100vh;padding:0;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-brand{padding:1.5rem;border-bottom:1px solid rgba(255,255,255,0.1)}
+.sidebar-brand h1{font-family:'Playfair Display',serif;color:#F5A623;font-size:1rem;line-height:1.3}
+.sidebar-brand p{color:rgba(255,255,255,0.4);font-size:0.7rem;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:0.8rem 1.5rem;color:rgba(255,255,255,0.55);font-size:0.82rem;cursor:pointer;transition:all 0.2s;border-left:3px solid transparent}
+.nav-item:hover,.nav-item.active{color:#fff;background:rgba(245,166,35,0.1);border-left-color:var(--gold)}
+.nav-item .icon{font-size:1.1rem;width:20px;text-align:center}
+.nav-section{padding:0.5rem 1.5rem;color:rgba(255,255,255,0.25);font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;margin-top:0.5rem}
+/* MAIN */
+.main{flex:1;overflow:hidden}
+.topbar{background:var(--card);padding:0.9rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(232,96,10,0.1);position:sticky;top:0;z-index:50}
+.topbar h2{font-size:1rem;font-weight:600;color:var(--dark)}
+.refresh-btn{background:var(--saffron);color:#fff;border:none;padding:7px 18px;border-radius:100px;font-family:'Poppins',sans-serif;font-size:0.78rem;font-weight:600;cursor:pointer}
+.content{padding:2rem;max-width:1400px}
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--card);border-radius:12px;padding:1.2rem;border:1px solid rgba(232,96,10,0.1);text-align:center}
+.stat-card .num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700}
+.stat-card .lbl{font-size:0.72rem;color:var(--muted);margin-top:2px}
+.num-pending{color:#E8600A}
+.num-accepted{color:#1565C0}
+.num-preparing{color:#F57F17}
+.num-ready{color:#2E7D32}
+.num-delivered{color:#6A1B9A}
+.num-total{color:var(--dark)}
+/* NOTIFICATION DOT */
+.notif{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--saffron);margin-left:6px;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+/* ORDERS TABLE */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem}
+.section-header h3{font-size:1rem;font-weight:600}
+.filter-tabs{display:flex;gap:0.4rem;flex-wrap:wrap}
+.ftab{padding:5px 14px;border-radius:100px;border:1px solid rgba(232,96,10,0.25);background:transparent;color:var(--muted);font-family:'Poppins',sans-serif;font-size:0.72rem;cursor:pointer;transition:all 0.2s}
+.ftab.active,.ftab:hover{background:var(--saffron);border-color:var(--saffron);color:#fff}
+.orders-list{display:flex;flex-direction:column;gap:0.8rem}
+.order-card{background:var(--card);border-radius:12px;border:1px solid rgba(232,96,10,0.1);padding:1rem 1.3rem;transition:box-shadow 0.2s}
+.order-card:hover{box-shadow:0 6px 20px rgba(232,96,10,0.08)}
+.order-card.PENDING{border-left:4px solid #E8600A}
+.order-card.ACCEPTED{border-left:4px solid #1565C0}
+.order-card.PREPARING{border-left:4px solid #F57F17}
+.order-card.READY{border-left:4px solid #2E7D32}
+.order-card.DELIVERED{border-left:4px solid #6A1B9A}
+.order-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.6rem;gap:0.5rem;flex-wrap:wrap}
+.order-id{font-size:0.75rem;color:var(--muted)}
+.order-name{font-size:0.9rem;font-weight:600}
+.order-phone{font-size:0.78rem;color:var(--muted)}
+.status-badge{padding:3px 12px;border-radius:100px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.badge-PENDING{background:#FFF3E0;color:#E8600A}
+.badge-ACCEPTED{background:#E3F2FD;color:#1565C0}
+.badge-PREPARING{background:#FFF9C4;color:#F57F17}
+.badge-READY{background:#E8F5E9;color:#2E7D32}
+.badge-DELIVERED{background:#F3E5F5;color:#6A1B9A}
+.order-items{font-size:0.78rem;color:var(--muted);margin:0.4rem 0;line-height:1.6}
+.order-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem}
+.order-meta{display:flex;gap:1rem;font-size:0.75rem;color:var(--muted)}
+.order-total{font-size:0.95rem;font-weight:700;color:var(--saffron)}
+.status-actions{display:flex;gap:0.4rem;flex-wrap:wrap}
+.action-btn{padding:5px 14px;border-radius:100px;border:none;font-family:'Poppins',sans-serif;font-size:0.72rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-accept{background:#E3F2FD;color:#1565C0}
+.btn-accept:hover{background:#1565C0;color:#fff}
+.btn-prepare{background:#FFF9C4;color:#F57F17}
+.btn-prepare:hover{background:#F57F17;color:#fff}
+.btn-ready{background:#E8F5E9;color:#2E7D32}
+.btn-ready:hover{background:#2E7D32;color:#fff}
+.btn-deliver{background:#F3E5F5;color:#6A1B9A}
+.btn-deliver:hover{background:#6A1B9A;color:#fff}
+.btn-delete{background:#FFEBEE;color:#C62828}
+.btn-delete:hover{background:#C62828;color:#fff}
+/* MENU MANAGER */
+.menu-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid rgba(232,96,10,0.1)}
+.menu-table th{background:#FFF3E0;padding:0.7rem 1rem;font-size:0.75rem;font-weight:600;color:var(--muted);text-align:left}
+.menu-table td{padding:0.7rem 1rem;font-size:0.8rem;border-bottom:1px solid rgba(232,96,10,0.07)}
+.menu-table tr:last-child td{border-bottom:none}
+.toggle-sw{cursor:pointer;font-size:1.2rem}
+.add-form{background:var(--card);border-radius:12px;padding:1.5rem;border:1px solid rgba(232,96,10,0.1);margin-bottom:1.5rem}
+.add-form h3{font-size:0.9rem;font-weight:600;margin-bottom:1rem}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.8rem}
+.form-grid input,.form-grid select,.form-grid textarea{padding:8px 12px;border:1px solid rgba(232,96,10,0.25);border-radius:8px;font-family:'Poppins',sans-serif;font-size:0.8rem;outline:none;width:100%}
+.form-grid input:focus,.form-grid select:focus{border-color:var(--saffron)}
+.save-btn{background:var(--saffron);color:#fff;border:none;padding:9px 24px;border-radius:100px;font-family:'Poppins',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;margin-top:0.8rem}
+.empty{text-align:center;padding:3rem;color:var(--muted);font-size:0.85rem}
+.panel{display:none}
+.panel.active{display:block}
+.alert{background:#E8F5E9;border:1px solid #A5D6A7;border-radius:8px;padding:10px 16px;font-size:0.8rem;color:#2E7D32;margin-bottom:1rem;display:none}
+@media(max-width:768px){.sidebar{display:none}.stats-row{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <h1>SRM Chettinad<br>Hotel</h1>
+    <p>Admin Dashboard</p>
+  </div>
+  <div class="nav-section">Orders</div>
+  <div class="nav-item active" onclick="switchPanel('orders', this)">
+    <span class="icon">📋</span> All Orders <span class="notif" id="pendingDot"></span>
+  </div>
+  <div class="nav-section">Menu</div>
+  <div class="nav-item" onclick="switchPanel('menu', this)">
+    <span class="icon">🍛</span> Menu Manager
+  </div>
+  <div class="nav-item" onclick="switchPanel('addMenu', this)">
+    <span class="icon">➕</span> Add New Item
+  </div>
+  <div class="nav-section">Links</div>
+  <div class="nav-item" onclick="window.open('customer.html')">
+    <span class="icon">👤</span> Customer Page
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h2 id="pageTitle">📋 All Orders</h2>
+    <button class="refresh-btn" onclick="loadAll()">🔄 Refresh</button>
+  </div>
+
+  <div class="content">
+    <div class="alert" id="alert"></div>
+
+    <!-- STATS -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card"><div class="num num-pending" id="s-PENDING">0</div><div class="lbl">Pending</div></div>
+      <div class="stat-card"><div class="num num-accepted" id="s-ACCEPTED">0</div><div class="lbl">Accepted</div></div>
+      <div class="stat-card"><div class="num num-preparing" id="s-PREPARING">0</div><div class="lbl">Preparing</div></div>
+      <div class="stat-card"><div class="num num-ready" id="s-READY">0</div><div class="lbl">Ready</div></div>
+      <div class="stat-card"><div class="num num-delivered" id="s-DELIVERED">0</div><div class="lbl">Delivered</div></div>
+      <div class="stat-card"><div class="num num-total" id="s-TOTAL">0</div><div class="lbl">Total Orders</div></div>
+    </div>
+
+    <!-- ORDERS PANEL -->
+    <div id="panel-orders" class="panel active">
+      <div class="section-header">
+        <h3>Incoming Orders</h3>
+        <div class="filter-tabs">
+          <button class="ftab active" onclick="filterOrders('all', this)">All</button>
+          <button class="ftab" onclick="filterOrders('PENDING', this)">🔴 Pending</button>
+          <button class="ftab" onclick="filterOrders('ACCEPTED', this)">🔵 Accepted</button>
+          <button class="ftab" onclick="filterOrders('PREPARING', this)">🟡 Preparing</button>
+          <button class="ftab" onclick="filterOrders('READY', this)">🟢 Ready</button>
+          <button class="ftab" onclick="filterOrders('DELIVERED', this)">✅ Delivered</button>
+        </div>
+      </div>
+      <div class="orders-list" id="ordersList"><div class="empty">Loading orders...</div></div>
+    </div>
+
+    <!-- MENU MANAGER PANEL -->
+    <div id="panel-menu" class="panel">
+      <div class="section-header">
+        <h3>Today's Menu Items</h3>
+        <button class="save-btn" onclick="switchPanel('addMenu', document.querySelector('.nav-item:nth-child(6)'))">+ Add Item</button>
+      </div>
+      <table class="menu-table" id="menuTable">
+        <thead><tr>
+          <th>Item</th><th>Category</th><th>Type</th><th>Price</th><th>Old Price</th><th>Offer</th><th>Available</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="menuTableBody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- ADD MENU PANEL -->
+    <div id="panel-addMenu" class="panel">
+      <div class="add-form">
+        <h3>Add / Edit Menu Item</h3>
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <input type="text" id="fName" placeholder="Item Name *">
+          <select id="fCategory">
+            <option value="Biriyani">Biriyani</option>
+            <option value="Curry">Curry</option>
+            <option value="Rice">Rice</option>
+            <option value="Bread">Bread</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Drinks">Drinks</option>
+            <option value="Dessert">Dessert</option>
+          </select>
+          <select id="fType">
+            <option value="veg">🌿 Veg</option>
+            <option value="nonveg">🍗 Non-Veg</option>
+          </select>
+          <input type="number" id="fPrice" placeholder="Price (₹) *">
+          <input type="number" id="fOldPrice" placeholder="Old Price (₹) — 0 if no offer">
+          <input type="text" id="fEmoji" placeholder="Emoji (e.g. 🍛)">
+          <input type="text" id="fOfferLabel" placeholder="Offer Label (e.g. Best Seller)">
+          <select id="fAvailable">
+            <option value="true">✅ Available Today</option>
+            <option value="false">❌ Not Available</option>
+          </select>
+          <select id="fOfferItem">
+            <option value="true">Yes — Show Offer Badge</option>
+            <option value="false">No — No Badge</option>
+          </select>
+        </div>
+        <input type="text" id="fDesc" placeholder="Description *" style="width:100%;padding:8px 12px;border:1px solid rgba(232,96,10,0.25);border-radius:8px;font-family:'Poppins',sans-serif;font-size:0.8rem;outline:none;margin-top:0.8rem">
+        <br>
+        <button class="save-btn" onclick="saveItem()">💾 Save Item</button>
+        <button class="save-btn" style="background:#888;margin-left:0.5rem" onclick="clearForm()">✕ Clear</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = '';
+let allOrders = [];
+let currentFilter = 'all';
+
+async function loadAll() {
+  await loadSummary();
+  await loadOrders();
+  await loadMenuTable();
+}
+
+async function loadSummary() {
+  try {
+    const res = await fetch(API + '/api/orders/summary');
+    const data = await res.json();
+    Object.entries(data).forEach(([k, v]) => {
+      const el = document.getElementById('s-' + k);
+      if (el) el.textContent = v;
+    });
+    document.getElementById('pendingDot').style.display = data.PENDING > 0 ? 'inline-block' : 'none';
+  } catch(e) {}
+}
+
+async function loadOrders() {
+  try {
+    const res = await fetch(API + '/api/orders/all');
+    allOrders = await res.json();
+    renderOrders(allOrders);
+  } catch(e) {
+    document.getElementById('ordersList').innerHTML = '<div class="empty">Could not load orders. Is the server running?</div>';
+  }
+}
+
+function renderOrders(orders) {
+  const list = document.getElementById('ordersList');
+  if (!orders.length) { list.innerHTML = '<div class="empty">No orders found.</div>'; return; }
+  list.innerHTML = orders.map(o => {
+    const items = JSON.parse(o.orderItems || '[]');
+    const itemStr = items.map(i => `${i.name} × ${i.qty}`).join(', ');
+    const time = new Date(o.orderTime).toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    const date = new Date(o.orderTime).toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+    const actionBtns = getActionBtns(o);
+    return `
+      <div class="order-card ${o.status}" id="oc-${o.id}">
+        <div class="order-top">
+          <div>
+            <div class="order-id">#${o.id} &nbsp;·&nbsp; ${date} ${time}</div>
+            <div class="order-name">${o.customerName}</div>
+            <div class="order-phone">📞 ${o.customerPhone} &nbsp;|&nbsp; ${o.orderType}</div>
+          </div>
+          <span class="status-badge badge-${o.status}">${o.status}</span>
+        </div>
+        <div class="order-items">🧾 ${itemStr}</div>
+        ${o.specialNotes ? `<div style="font-size:0.75rem;color:#E8600A">📝 ${o.specialNotes}</div>` : ''}
+        ${o.customerAddress ? `<div style="font-size:0.75rem;color:var(--muted)">📍 ${o.customerAddress}</div>` : ''}
+        <div class="order-foot" style="margin-top:0.6rem">
+          <div class="order-meta">
+            <span>💳 ${o.paymentMode}</span>
+          </div>
+          <div class="order-total">₹${o.totalAmount}</div>
+          <div class="status-actions">${actionBtns}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getActionBtns(o) {
+  let btns = '';
+  if (o.status === 'PENDING')    btns += `<button class="action-btn btn-accept" onclick="updateStatus(${o.id},'ACCEPTED')">✅ Accept</button>`;
+  if (o.status === 'ACCEPTED')   btns += `<button class="action-btn btn-prepare" onclick="updateStatus(${o.id},'PREPARING')">👨‍🍳 Prepare</button>`;
+  if (o.status === 'PREPARING')  btns += `<button class="action-btn btn-ready" onclick="updateStatus(${o.id},'READY')">✅ Ready</button>`;
+  if (o.status === 'READY')      btns += `<button class="action-btn btn-deliver" onclick="updateStatus(${o.id},'DELIVERED')">🛵 Delivered</button>`;
+  btns += `<button class="action-btn btn-delete" onclick="deleteOrder(${o.id})">🗑</button>`;
+  return btns;
+}
+
+async function updateStatus(id, status) {
+  await fetch(API + `/api/orders/update-status/${id}?status=${status}`, { method: 'PATCH' });
+  showAlert('Order #' + id + ' updated to ' + status);
+  loadAll();
+}
+
+async function deleteOrder(id) {
+  if (!confirm('Delete order #' + id + '?')) return;
+  await fetch(API + `/api/orders/delete/${id}`, { method: 'DELETE' });
+  loadAll();
+}
+
+function filterOrders(status, btn) {
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = status;
+  const filtered = status === 'all' ? allOrders : allOrders.filter(o => o.status === status);
+  renderOrders(filtered);
+}
+
+async function loadMenuTable() {
+  try {
+    const res = await fetch(API + '/api/menu/all');
+    const items = await res.json();
+    const tbody = document.getElementById('menuTableBody');
+    if (!items.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty">No items.</td></tr>'; return; }
+    tbody.innerHTML = items.map(i => `
+      <tr>
+        <td><span style="font-size:1.1rem">${i.emoji||'🍛'}</span> ${i.name}</td>
+        <td>${i.category}</td>
+        <td><span style="color:${i.type==='veg'?'#2E7D32':'#C62828'};font-weight:600">${i.type}</span></td>
+        <td><strong>₹${i.price}</strong></td>
+        <td>${i.oldPrice > 0 ? '₹' + i.oldPrice : '—'}</td>
+        <td>${i.offerLabel || '—'}</td>
+        <td><span class="toggle-sw" onclick="toggleItem(${i.id})" title="Click to toggle">${i.available ? '✅' : '❌'}</span></td>
+        <td>
+          <button class="action-btn btn-accept" onclick="editItem(${i.id})">✏️ Edit</button>
+          <button class="action-btn btn-delete" onclick="deleteItem(${i.id})">🗑</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function toggleItem(id) {
+  await fetch(API + `/api/menu/toggle/${id}`, { method: 'PATCH' });
+  loadMenuTable();
+  showAlert('Menu item visibility toggled!');
+}
+
+async function deleteItem(id) {
+  if (!confirm('Delete this menu item?')) return;
+  await fetch(API + `/api/menu/delete/${id}`, { method: 'DELETE' });
+  loadAll();
+  showAlert('Item deleted!');
+}
+
+let editingId = null;
+function editItem(id) {
+  fetch(API + '/api/menu/all').then(r => r.json()).then(items => {
+    const i = items.find(x => x.id === id);
+    if (!i) return;
+    editingId = id;
+    document.getElementById('fName').value = i.name;
+    document.getElementById('fCategory').value = i.category;
+    document.getElementById('fType').value = i.type;
+    document.getElementById('fPrice').value = i.price;
+    document.getElementById('fOldPrice').value = i.oldPrice;
+    document.getElementById('fEmoji').value = i.emoji;
+    document.getElementById('fOfferLabel').value = i.offerLabel || '';
+    document.getElementById('fDesc').value = i.description;
+    document.getElementById('fAvailable').value = String(i.available);
+    document.getElementById('fOfferItem').value = String(i.offerItem);
+    switchPanel('addMenu', null);
+  });
+}
+
+async function saveItem() {
+  const data = {
+    name: document.getElementById('fName').value,
+    category: document.getElementById('fCategory').value,
+    type: document.getElementById('fType').value,
+    price: parseFloat(document.getElementById('fPrice').value),
+    oldPrice: parseFloat(document.getElementById('fOldPrice').value) || 0,
+    emoji: document.getElementById('fEmoji').value || '🍛',
+    offerLabel: document.getElementById('fOfferLabel').value,
+    description: document.getElementById('fDesc').value,
+    available: document.getElementById('fAvailable').value === 'true',
+    offerItem: document.getElementById('fOfferItem').value === 'true'
+  };
+
+  if (!data.name || !data.price) { alert('Name and price are required.'); return; }
+
+  const url = editingId ? `/api/menu/update/${editingId}` : '/api/menu/add';
+  const method = editingId ? 'PUT' : 'POST';
+
+  await fetch(API + url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  showAlert(editingId ? 'Item updated!' : 'New item added!');
+  clearForm();
+  loadAll();
+}
+
+function clearForm() {
+  editingId = null;
+  ['fName','fPrice','fOldPrice','fEmoji','fOfferLabel','fDesc'].forEach(id => document.getElementById(id).value = '');
+}
+
+function switchPanel(name, navEl) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  const titles = { orders:'📋 All Orders', menu:'🍛 Menu Manager', addMenu:'➕ Add / Edit Menu Item' };
+  document.getElementById('pageTitle').textContent = titles[name] || '';
+}
+
+function showAlert(msg) {
+  const el = document.getElementById('alert');
+  el.textContent = '✅ ' + msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+// Auto-refresh every 30 seconds
+setInterval(loadAll, 30000);
+
+// Initial load
+loadAll();
+</script>
+</body>
+</html>
